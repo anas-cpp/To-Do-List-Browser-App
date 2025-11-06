@@ -1,6 +1,3 @@
-// =========================
-// 🔥 Firebase Initialization
-// =========================
 var firebaseConfig = {
   apiKey: "AIzaSyDAEe8NZymfg8qbrYKB5L4wzodnsLAO69A",
   authDomain: "to-do-app-b8625.firebaseapp.com",
@@ -14,14 +11,8 @@ var firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 var db = firebase.database();
 
-// =========================
-// Variables
-// =========================
 var editId = null;
 
-// =========================
-// Show / Hide Popup
-// =========================
 function showPopup() {
   document.getElementById("popup").style.display = "flex";
   document.getElementById("taskName").value = "";
@@ -34,9 +25,6 @@ function hidePopup() {
   document.getElementById("popup").style.display = "none";
 }
 
-// =========================
-// Add / Update Task
-// =========================
 function saveTask() {
   var name = document.getElementById("taskName").value;
   var desc = document.getElementById("taskDesc").value;
@@ -55,19 +43,14 @@ function saveTask() {
   };
 
   if (editId) {
-    // Update existing task
     db.ref("tasks/" + editId).update(task);
   } else {
-    // Add new task with unique ID
     db.ref("tasks").push(task);
   }
 
   hidePopup();
 }
 
-// =========================
-// Display Tasks in Real Time
-// =========================
 db.ref("tasks").on("value", function(snapshot) {
   var list = document.getElementById("taskList");
   list.innerHTML = "";
@@ -130,9 +113,6 @@ db.ref("tasks").on("value", function(snapshot) {
   });
 });
 
-// =========================
-// Edit Task
-// =========================
 function editTask(id, task) {
   document.getElementById("taskName").value = task.name;
   document.getElementById("taskDesc").value = task.desc;
@@ -141,33 +121,21 @@ function editTask(id, task) {
   document.getElementById("popup").style.display = "flex";
 }
 
-// =========================
-// Mark Done / Undo
-// =========================
 function markDone(id, currentStatus) {
   var newStatus = !currentStatus;
   db.ref("tasks/" + id).update({ done: newStatus });
 }
 
-// =========================
-// Delete Single Task
-// =========================
 function deleteTask(id) {
   db.ref("tasks/" + id).remove();
 }
 
-// =========================
-// Delete All Tasks
-// =========================
 function deleteAllTasks() {
   if (confirm("Are you sure you want to delete all tasks?")) {
     db.ref("tasks").remove();
   }
 }
 
-// =========================
-// Button Events
-// =========================
 document.getElementById("addTaskBtn").onclick = showPopup;
 document.getElementById("cancelBtn").onclick = hidePopup;
 document.getElementById("saveTaskBtn").onclick = saveTask;
