@@ -31,12 +31,12 @@ body {
 .title {
   margin-bottom: 20px;
   font-size: 28px;
-  color: #ff4c8b;
+  color: #5207db;
   letter-spacing: 1px;
 }
 
 .add-btn {
-  background-color: #ff4c8b;
+  background-color: #5207db;
   color: white;
   border: none;
   padding: 10px 18px;
@@ -47,7 +47,7 @@ body {
 }
 
 .add-btn:hover {
-  background-color: #ff6fa7;
+  background-color: #000000;
 }
 
 .task-list {
@@ -83,7 +83,7 @@ body {
 .priority {
   font-size: 13px;
   font-weight: 600;
-  color: #ff4c8b;
+  color: #5207db;
 }
 
 .options {
@@ -145,7 +145,7 @@ body {
 }
 
 .popup-content h2 {
-  color: #ff4c8b;
+  color: #5207db;
   margin-bottom: 15px;
 }
 
@@ -172,14 +172,14 @@ body {
   padding: 8px 15px;
   border: none;
   border-radius: 10px;
-  background: #ff4c8b;
+  background: #5207db;
   color: white;
   cursor: pointer;
   transition: 0.3s;
 }
 
 .popup-actions button:hover {
-  background: #ff6fa7;
+  background: #5207db;
 }
 
 footer {
@@ -189,3 +189,29 @@ footer {
   color: #888;
   font-size: 15px;
 }
+
+.delete-all-btn {
+  background-color: #e63946;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.delete-all-btn:hover {
+  background-color: #d62828;
+}
+
+.btn-container button {
+  margin-right: 6px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-container button:nth-child(1) { background-color: #4361ee; color: #fff; }
+.btn-container button:nth-child(2) { background-color: #06d6a0; color: #fff; }
+.btn-container button:nth-child(3) { background-color: #ef233c; color: #fff; }

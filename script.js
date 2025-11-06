@@ -1,18 +1,42 @@
-var taskList = [];
-var editIndex = -1;
+// =========================
+// 🔥 Firebase Initialization
+// =========================
+var firebaseConfig = {
+  apiKey: "AIzaSyDAEe8NZymfg8qbrYKB5L4wzodnsLAO69A",
+  authDomain: "to-do-app-b8625.firebaseapp.com",
+  databaseURL: "https://to-do-app-b8625-default-rtdb.firebaseio.com/",
+  projectId: "to-do-app-b8625",
+  storageBucket: "to-do-app-b8625.firebasestorage.app",
+  messagingSenderId: "646394713401",
+  appId: "1:646394713401:web:ea3d68be8db93798e744e8"
+};
 
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+// =========================
+// Variables
+// =========================
+var editId = null;
+
+// =========================
+// Show / Hide Popup
+// =========================
 function showPopup() {
   document.getElementById("popup").style.display = "flex";
   document.getElementById("taskName").value = "";
   document.getElementById("taskDesc").value = "";
   document.getElementById("taskPriority").value = "low";
-  editIndex = -1;
+  editId = null;
 }
 
 function hidePopup() {
   document.getElementById("popup").style.display = "none";
 }
 
+// =========================
+// Add / Update Task
+// =========================
 function saveTask() {
   var name = document.getElementById("taskName").value;
   var desc = document.getElementById("taskDesc").value;
@@ -30,28 +54,31 @@ function saveTask() {
     done: false
   };
 
-  if (editIndex === -1) {
-    taskList.push(task);
+  if (editId) {
+    // Update existing task
+    db.ref("tasks/" + editId).update(task);
   } else {
-    taskList[editIndex] = task;
+    // Add new task with unique ID
+    db.ref("tasks").push(task);
   }
 
-  displayTasks();
   hidePopup();
 }
 
-function displayTasks() {
+// =========================
+// Display Tasks in Real Time
+// =========================
+db.ref("tasks").on("value", function(snapshot) {
   var list = document.getElementById("taskList");
   list.innerHTML = "";
 
-  for (var i = 0; i < taskList.length; i++) {
-    var task = taskList[i];
+  snapshot.forEach(function(childSnapshot) {
+    var id = childSnapshot.key;
+    var task = childSnapshot.val();
 
     var li = document.createElement("li");
     li.className = "task-item";
-    if (task.done) {
-      li.className += " done";
-    }
+    if (task.done) li.className += " done";
 
     var heading = document.createElement("h3");
     heading.innerHTML = task.name;
@@ -63,66 +90,85 @@ function displayTasks() {
     prioritySpan.className = "priority";
     prioritySpan.innerHTML = "Priority: " + task.priority;
 
-    var options = document.createElement("div");
-    options.className = "options";
-    options.innerHTML = "⋮";
-
-    var menu = document.createElement("div");
-    menu.className = "option-menu";
+    var btnContainer = document.createElement("div");
+    btnContainer.className = "btn-container";
 
     var editBtn = document.createElement("button");
-    editBtn.innerHTML = "Edit";
-    editBtn.onclick = (function(index) {
+    editBtn.innerHTML = "✏ Edit";
+    editBtn.onclick = (function(id, task) {
       return function() {
-        editTask(index);
+        editTask(id, task);
       };
-    })(i);
+    })(id, task);
 
     var doneBtn = document.createElement("button");
-    doneBtn.innerHTML = "Mark as Done";
-    doneBtn.onclick = (function(index) {
+    doneBtn.innerHTML = task.done ? "↩ Undo" : "✔ Done";
+    doneBtn.onclick = (function(id, task) {
       return function() {
-        markDone(index);
+        markDone(id, task.done);
       };
-    })(i);
+    })(id, task);
 
-    menu.appendChild(editBtn);
-    menu.appendChild(doneBtn);
-
-    options.onclick = (function(m) {
+    var deleteBtn = document.createElement("button");
+    deleteBtn.innerHTML = "🗑 Delete";
+    deleteBtn.onclick = (function(id) {
       return function() {
-        if (m.style.display === "block") {
-          m.style.display = "none";
-        } else {
-          m.style.display = "block";
-        }
+        deleteTask(id);
       };
-    })(menu);
+    })(id);
+
+    btnContainer.appendChild(editBtn);
+    btnContainer.appendChild(doneBtn);
+    btnContainer.appendChild(deleteBtn);
 
     li.appendChild(heading);
     li.appendChild(para);
     li.appendChild(prioritySpan);
-    li.appendChild(options);
-    li.appendChild(menu);
+    li.appendChild(btnContainer);
 
     list.appendChild(li);
-  }
-}
+  });
+});
 
-function editTask(index) {
-  var t = taskList[index];
-  document.getElementById("taskName").value = t.name;
-  document.getElementById("taskDesc").value = t.desc;
-  document.getElementById("taskPriority").value = t.priority;
-  editIndex = index;
+// =========================
+// Edit Task
+// =========================
+function editTask(id, task) {
+  document.getElementById("taskName").value = task.name;
+  document.getElementById("taskDesc").value = task.desc;
+  document.getElementById("taskPriority").value = task.priority;
+  editId = id;
   document.getElementById("popup").style.display = "flex";
 }
 
-function markDone(index) {
-  taskList[index].done = !taskList[index].done;
-  displayTasks();
+// =========================
+// Mark Done / Undo
+// =========================
+function markDone(id, currentStatus) {
+  var newStatus = !currentStatus;
+  db.ref("tasks/" + id).update({ done: newStatus });
 }
 
+// =========================
+// Delete Single Task
+// =========================
+function deleteTask(id) {
+  db.ref("tasks/" + id).remove();
+}
+
+// =========================
+// Delete All Tasks
+// =========================
+function deleteAllTasks() {
+  if (confirm("Are you sure you want to delete all tasks?")) {
+    db.ref("tasks").remove();
+  }
+}
+
+// =========================
+// Button Events
+// =========================
 document.getElementById("addTaskBtn").onclick = showPopup;
 document.getElementById("cancelBtn").onclick = hidePopup;
 document.getElementById("saveTaskBtn").onclick = saveTask;
+document.getElementById("deleteAllBtn").onclick = deleteAllTasks;
